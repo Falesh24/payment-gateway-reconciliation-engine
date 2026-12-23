@@ -2,7 +2,7 @@
 
 An end-to-end Fintech Business Operations & Data Analytics pipeline designed to automate three-way payment reconciliation across Gateway Logs, Partner Bank Settlement Files, and Customer Dispute Tickets using **PostgreSQL**, **Microsoft Excel**, **Tableau Public**, and a **Python + Gemini AI Operations Copilot**.
 
-🔗 [View Live Interactive Tableau Dashboard](https://tableau.com)
+🔗 [View Live Interactive Tableau Dashboard](https://public.tableau.com/app/profile/falesh.sahu/viz/PaymentGatewaySettlementChargebackReconciliation/PaymentGatewaySettlementChargebackReconciliation)
 
 ---
 
