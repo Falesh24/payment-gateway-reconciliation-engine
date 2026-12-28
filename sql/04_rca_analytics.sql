@@ -10,10 +10,10 @@ WITH bank_metrics AS (
         -- 2. Average Settlement Turnaround Time in days
         ROUND(AVG(settlement_tat_days), 2) AS avg_tat_days,
         -- 3. Count of Missing Settlements (SLA Breaches)
-        COUNT(*) FILTER (WHERE recon_status = 'Missing Settlement (SLA Breach)') AS sla_breach_count,
+        COUNT(*) FILTER (WHERE recon_status = 'Missing Settlement') AS sla_breach_count,
         -- 4. Total INR stuck in Missing Settlements
         COALESCE(
-            SUM(amount_inr) FILTER (WHERE recon_status = 'Missing Settlement (SLA Breach)'),
+            SUM(amount_inr) FILTER (WHERE recon_status = 'Missing Settlement'),
             0
         ) AS stuck_settlement_inr,
         -- 5. Total MDR Variance Leakage (only positive leakages where variance_inr > 0)
@@ -83,9 +83,9 @@ SELECT
     merchant_id,
     merchant_tier,
     COUNT(*) AS total_txns,
-    COUNT(*) FILTER (WHERE recon_status = 'Missing Settlement (SLA Breach)') AS stuck_txns,
+    COUNT(*) FILTER (WHERE recon_status = 'Missing Settlement') AS stuck_txns,
     COALESCE(
-        SUM(amount_inr) FILTER (WHERE recon_status = 'Missing Settlement (SLA Breach)'),
+        SUM(amount_inr) FILTER (WHERE recon_status = 'Missing Settlement'),
         0
     ) AS stuck_inr,
     COUNT(*) FILTER (WHERE dispute_status = 'OPEN') AS open_disputes
@@ -93,7 +93,7 @@ FROM payment_recon.vw_reconciled_transactions
 GROUP BY merchant_id, merchant_tier
 -- 1. Filter ONLY merchants with at least 1 open dispute OR stuck INR > 25,000
 HAVING COUNT(*) FILTER (WHERE dispute_status = 'OPEN') >= 1
-    OR COALESCE(SUM(amount_inr) FILTER (WHERE recon_status = 'Missing Settlement (SLA Breach)'), 0) > 25000
+    OR COALESCE(SUM(amount_inr) FILTER (WHERE recon_status = 'Missing Settlement'), 0) > 25000
 ORDER BY stuck_inr DESC, open_disputes DESC
 LIMIT 15;
 
