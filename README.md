@@ -12,7 +12,7 @@ An end-to-end **Fintech Business Operations & Data Analytics** pipeline—built 
 High-volume digital payment platforms process thousands of transactions daily across multiple partner banks (**HDFC, ICICI, SBI, Axis, Kotak**) and payment rails (**UPI, Credit Card, Debit Card, Wallet**). Manual spreadsheet reconciliation creates three critical operational risks:
 
 * **Duplicate Bank Payouts:** Duplicate UTR entries in raw settlement files inflating merchant payouts.
-* **Silent Revenue Leakage & SLA Breaches:** Gateway-successful transactions missing T+1/T+2 bank settlement or under-settled due to Merchant Discount Rate (MDR) and bank settlement discrepancies.
+* **Silent Revenue Leakage & Missing Settlements:** Gateway-successful transactions missing T+1/T+2 bank settlement or under-settled due to Merchant Discount Rate (MDR) and bank settlement discrepancies.
 * **Unprioritized Merchant Churn:** High-value Enterprise and Small Merchants experiencing stuck payouts and open support disputes without automated triage or rapid root-cause escalation.
 
 ---
@@ -33,13 +33,13 @@ High-volume digital payment platforms process thousands of transactions daily ac
 * **Reconciliation Health Breakdown:**
   * **Matched & Settled:** `8,205` transactions (`₹13.00 Cr` | `82.05%`)
   * **Normal Failure / Pending:** `1,079` transactions (`₹1.64 Cr` | `10.79%`)
-  * **Missing Settlement (SLA Status to Be Verified):** `461` transactions (`₹66,99,706.18` awaiting UTR confirmation | `4.61%`) — accounting for `98` of the `110` open customer dispute tickets.
+  * **Missing Settlement:** `461` transactions (`₹66,99,706.18` awaiting UTR confirmation | `4.61%`) — accounting for `98` of the `110` open customer dispute tickets.
   * **Amount Mismatch (Leakage):** `247` transactions (`₹19,960.36` net settlement variance across UPI `₹15,460.66`, Debit Card `₹1,849.01`, Credit Card `₹1,755.50`, and Wallet `₹895.19`).
   * **Ghost Settlements (Refund Needed):** `8` failed gateway transactions (`₹3,02,255.48`) settled by partner banks with `0` customer tickets raised yet—flagging immediate proactive refund opportunities.
-* **Duplicate Payout Prevention:** SQL `ROW_NUMBER()` deduplication isolated and removed **`163` duplicate UTR rows** from raw bank settlement logs prior to payout calculation.
+* **Duplicate Payout Prevention:** SQL `ROW_NUMBER()` deduplication isolated and removed **`163` duplicate settlement rows per transaction ID** from raw bank settlement logs prior to payout calculation.
 * **Partner Bank Root-Cause Analysis (RCA):**
   * **Partner Bank Failure Anomaly:** SBI recorded the lowest gateway success rate at **`83.84%`** (vs. `90.49%–92.04%` across Axis, Kotak, ICICI, and HDFC) alongside a **`16.06%` failure rate** (with the remaining `0.10%` in pending/timeout states), isolated via SQL window functions (`RANK()`, `LAG()`).
-* **Dispute Resolution Bottlenecks:** *Customer Debited, Merchant Not Credited* generated `308` total tickets (`98` currently OPEN; `210` CLOSED). Among closed tickets, this category averaged **`37.77` hours** to resolve, while closed Ghost Settlement refund tickets averaged `48.50` hours.
+* **Dispute Resolution Bottlenecks:** *Customer Debited, Merchant Not Credited* generated `308` tickets (`98` OPEN; `210` CLOSED averaging **`37.77` hours**), *Customer Chargeback Dispute* generated `43` tickets (`12` OPEN; `31` CLOSED averaging `41.61` hours), and *Failed Txn Debited - Refund Delayed* had `6` CLOSED tickets averaging `48.50` hours.
 
 
 ---
